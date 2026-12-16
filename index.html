@@ -1833,9 +1833,24 @@
       return data;
     }
 
-    const IDENTITY_LOCK = "CRITICAL IDENTITY LOCK: Use each attached headshot strictly as the exact facial reference in left-to-right order (Image 1 = Person 1 on the far left, Image 2 = Person 2 next, etc.). Preserve 100% of every person's exact real facial features, eye shape, eyebrows, nose, mouth, smile, jawline, skin tone, glasses, hairstyle, and facial hair so colleagues immediately recognize them. Do NOT distort, exaggerate, or beautify facial features—apply only subtle warm hand-painted illustration shading to the face so it blends naturally with the cartoon Santa body. Put all caricature exaggeration into the oversized bobblehead proportion and small full-body standing Santa poses side-by-side on a pure solid white background.";
+    const IDENTITY_LOCK = "CRITICAL IDENTITY LOCK: Use each attached headshot strictly as the exact facial reference in left-to-right order (Image 1 = Person 1 on the far left, Image 2 = Person 2 next, etc.). Preserve 100% of every person's exact real facial features, eye shape, eyebrows, nose, mouth, smile, jawline, skin tone, glasses, hairstyle, and facial hair so colleagues immediately recognize them. Do NOT distort, exaggerate, or beautify facial features—apply only subtle warm hand-painted illustration shading to the face so it blends naturally with the cartoon Santa body. Put all caricature charm into the body proportion, pose, and expression—never into the face.";
 
     const NO_FAKE_BEARD = "STRICT NO-FAKE-BEARD RULE: NEVER add a fake white Santa beard, fake mustache, or any facial hair that is not in the headshot. Keep each person's exact real mouth, smile, and jawline fully visible, and show only their own real facial hair exactly as it appears in their headshot (if any).";
+
+    // ONE shared style block, applied identically to Solo, Duo, Trio and Squad
+    const ASPECT_RATIOS = { 1: "3:4", 2: "4:3", 3: "16:9", 4: "16:9" };
+    function styleBlock() {
+      const bg = state.aiBgMode === "office"
+        ? "in front of the festive office Christmas party background"
+        : "on a pure solid white background (#FFFFFF)";
+      return [
+        "Use a balanced, charming caricature proportion where the head is about 35% of the total character height and the full standing Santa body is well-proportioned and sturdy—NOT an overly huge head on a tiny body.",
+        "Render the ENTIRE image—face, hair, ears, neck, Santa hat, and Santa body—in one unified, polished hand-painted digital illustration style with smooth airbrushed shading, crisp dark ink outlines around the face, hair, and clothing, and bright catchlights in the eyes so the head and body blend seamlessly (never look like a pasted photograph on a cartoon body).",
+        "Use bright, clean, even studio lighting on the face—automatically brighten and lift any dim or shadowy indoor lighting from the reference selfie while preserving 100% of the person's exact real facial features, eyes, nose, smile, jawline, hairstyle, glasses, and natural facial hair.",
+        "NEVER add a fake white Santa beard or fake mustache.",
+        `Fill 85% of the frame cleanly with the character(s) centered from head to boots with minimal empty white margin, crisp high-resolution detail, ${bg}.`
+      ].join(" ");
+    }
 
     function outfitLine(person, i, n) {
       const who = n === 1 ? "The person" : `Person ${i + 1}`;
@@ -1861,7 +1876,8 @@
           IDENTITY_LOCK,
           NO_FAKE_BEARD,
           outfitLine(people[0], 0, 1),
-          "Use classic fun bobblehead caricature proportions (oversized expressive head on a smaller cute illustrated cartoon Santa Claus body) with a bright red-and-white Santa hat sitting neatly on top of their real hair.",
+          styleBlock(),
+          "Place a bright red-and-white Santa hat neatly on top of their real hair.",
           `Draw the full Santa body in this exact pose (this scene overrides any default standing pose): ${pose.poseDesc.replace(/,?\s*wearing a bright red Santa suit.*$/i, "")}.`,
           personality,
           bgInstruction,
@@ -1878,7 +1894,8 @@
         NO_FAKE_BEARD,
         ...people.map((p, i) => outfitLine(p, i, n)),
         `Every person must be clearly distinct and instantly recognizable—never merge, swap, duplicate, or invent faces, and include exactly ${n} people.`,
-        "Render all of them in one cohesive, consistent hand-painted caricature style with crisp dark outlines, using fun bobblehead proportions (oversized heads on smaller cute cartoon bodies) and festive Santa outfits as described above.",
+        styleBlock(),
+        "Dress all of them in festive Santa outfits as described above.",
         `Scene and pose (this scene overrides any default standing pose): ${pose.poseDesc}.`,
         names.length ? `For reference only (do not write names in the image): ${names.join("; ")}.` : "",
         personality,
@@ -1919,7 +1936,10 @@
       try {
         const data = await callAi(state.apiModel, {
           contents: [{ parts }],
-          generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
+          generationConfig: {
+            responseModalities: ["IMAGE", "TEXT"],
+            imageConfig: { aspectRatio: ASPECT_RATIOS[state.groupSize] }
+          }
         });
         const outParts = data?.candidates?.[0]?.content?.parts || [];
         const imgPart = outParts.find(p => p.inlineData && p.inlineData.data);
