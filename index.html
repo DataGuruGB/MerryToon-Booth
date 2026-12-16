@@ -8,7 +8,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bangers&family=Fredoka:wght@700&display=swap');
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: #f8fafc;
@@ -25,11 +25,7 @@
       background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
     }
     .canvas-stage {
-      touch-action: none;
-      cursor: grab;
-    }
-    .canvas-stage:active {
-      cursor: grabbing;
+      touch-action: pan-x pan-y pinch-zoom;
     }
     .model-card.active {
       border-color: #dc2626;
@@ -127,31 +123,12 @@
           </div>
         </div>
         <div id="people-slots" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        <p class="text-[11px] text-slate-500">Click a person's card to make them active, then Take Photo or Upload. Each person needs a clear headshot.</p>
-      </div>
-
-      <!-- Action Bar: Camera / Upload / Randomize -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-open-camera" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
-            <i data-lucide="camera" class="w-4 h-4"></i>
-            <span id="take-photo-label">Take Photo</span>
-          </button>
-          <label for="file-upload" class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
-            <i data-lucide="upload" class="w-4 h-4"></i>
-            <span id="upload-photo-label">Upload Photo</span>
-          </label>
-          <input id="file-upload" type="file" accept="image/*" class="hidden" />
-          <button id="btn-demo-face" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition flex items-center gap-1.5" title="Load a sample face to test positioning">
-            <i data-lucide="smile" class="w-4 h-4"></i>
-            <span>Sample Face</span>
-          </button>
-        </div>
-
-        <button id="btn-random-model" type="button" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition flex items-center gap-1.5">
-          <i data-lucide="shuffle" class="w-4 h-4 text-amber-600"></i>
-          <span>Random Pose</span>
+        <input id="file-upload" type="file" accept="image/*" class="hidden" />
+        <button id="btn-demo-face" type="button" class="self-start text-[11px] font-semibold text-slate-500 hover:text-red-600 flex items-center gap-1">
+          <i data-lucide="smile" class="w-3.5 h-3.5"></i>
+          <span>No photo handy? Try a sample face</span>
         </button>
+        <p class="text-[11px] text-slate-500">Tap a person's card to make them active, then Take Photo or Upload Photo. Each person needs a clear headshot.</p>
       </div>
 
       <!-- Live Camera Panel (Hidden until opened) -->
@@ -194,17 +171,20 @@
 
       <!-- Main Interactive Canvas Card -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs text-slate-500">
           <span class="font-semibold text-slate-700 flex items-center gap-1.5">
-            <i data-lucide="move" class="w-3.5 h-3.5 text-red-600"></i>
-            <span id="active-model-label">Model 1 · Jumping for Joy</span>
+            <i data-lucide="image" class="w-3.5 h-3.5 text-red-600"></i>
+            <span id="active-model-label">Model 6 · Reindeer Ride</span>
           </span>
           <div class="flex items-center gap-3">
             <label class="flex items-center gap-1.5 cursor-pointer select-none">
               <input id="toggle-print-bg" type="checkbox" checked class="rounded accent-red-600" />
-              <span>Pure White Print BG</span>
+              <span>White BG</span>
             </label>
-            <span class="hidden sm:inline text-slate-400">Drag face to adjust · Scroll to zoom</span>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="toggle-cutline" type="checkbox" checked class="rounded accent-red-600" />
+              <span>Cut-Guide</span>
+            </label>
           </div>
         </div>
 
@@ -254,18 +234,22 @@
         </div>
 
         <!-- Primary Export Actions -->
-        <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-download-single" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
-              <i data-lucide="download" class="w-4 h-4"></i>
-              <span>Download High-Res PNG</span>
+        <div class="p-3 sm:p-4 bg-slate-50 border-t border-slate-200 flex flex-col gap-2">
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-download-single" type="button" class="px-2 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+              <i data-lucide="download" class="w-5 h-5"></i>
+              <span>Download HD</span>
             </button>
-            <button id="btn-add-to-sheet" type="button" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <button id="btn-share" type="button" class="px-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+              <i data-lucide="share-2" class="w-5 h-5"></i>
+              <span>Share</span>
+            </button>
+            <button id="btn-add-to-sheet" type="button" class="px-2 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-center leading-tight">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
               <span>Add to A4 Print Sheet</span>
             </button>
           </div>
-          <span class="text-xs text-slate-500">Exports at 1800×2200 px (300 DPI)</span>
+          <span class="text-[11px] text-slate-500 text-center">Exports at 1800×2200 px (300 DPI)</span>
         </div>
       </div>
     </section>
@@ -279,7 +263,13 @@
             <i data-lucide="layout-grid" class="w-4 h-4 text-red-600"></i>
             <span id="models-title">Choose Santa Model (10 Poses)</span>
           </h2>
-          <span id="models-subtitle" class="text-xs text-slate-400">Face stays 100% real</span>
+          <div class="flex items-center gap-2">
+            <span id="models-subtitle" class="text-xs text-slate-400 hidden sm:inline">Face stays 100% real</span>
+            <button id="btn-random-model" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>Random</span>
+            </button>
+          </div>
         </div>
         <div id="models-grid" class="grid grid-cols-5 gap-2"></div>
       </div>
@@ -314,94 +304,6 @@
         </label>
       </div>
 
-      <!-- Face Fit & Polish Controls -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-700"></i>
-            <span>Face Fit & Print Details</span>
-          </h2>
-          <button id="btn-reset-face" type="button" class="text-xs font-semibold text-red-600 hover:text-red-700">
-            Reset Fit
-          </button>
-        </div>
-
-        <p id="group-fit-note" class="hidden text-[11px] text-slate-500 -mt-1">Face fit sliders apply to Solo quick cutouts. For Duo, Trio and Squad, use <strong>Generate Full AI Caricature</strong> for the full painted scene.</p>
-        <div id="solo-fit-controls" class="flex flex-col gap-3.5">
-        <!-- Headshot Caricature Style -->
-        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 flex flex-col gap-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <i data-lucide="palette" class="w-3.5 h-3.5 text-red-600"></i>
-              <span>Headshot Caricature Effect</span>
-            </span>
-            <span class="text-[11px] font-medium text-emerald-700">Exact features preserved</span>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5" id="face-style-group">
-            <button type="button" data-style="caricature" class="face-style-btn px-2 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white shadow-sm transition">Illustrated</button>
-            <button type="button" data-style="comic" class="face-style-btn px-2 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">Comic Ink</button>
-            <button type="button" data-style="original" class="face-style-btn px-2 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">Real Photo</button>
-          </div>
-          <div>
-            <div class="flex justify-between text-[11px] font-medium text-slate-600 mb-1">
-              <span>Caricature Strength</span>
-              <span id="val-caricature">75%</span>
-            </div>
-            <input id="slider-caricature" type="range" min="0" max="100" value="75" class="w-full" />
-          </div>
-        </div>
-
-        <!-- Zoom & Rotate -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
-              <span>Face Zoom</span>
-              <span id="val-zoom">100%</span>
-            </div>
-            <input id="slider-zoom" type="range" min="40" max="260" value="100" class="w-full" />
-          </div>
-          <div>
-            <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
-              <span>Tilt / Rotate</span>
-              <span id="val-rotate">0°</span>
-            </div>
-            <input id="slider-rotate" type="range" min="-35" max="35" value="0" class="w-full" />
-          </div>
-        </div>
-
-        <!-- Brightness & Caricature Pop -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
-              <span>Brightness</span>
-              <span id="val-bright">100%</span>
-            </div>
-            <input id="slider-bright" type="range" min="70" max="140" value="100" class="w-full" />
-          </div>
-          <div>
-            <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
-              <span>Color Pop</span>
-              <span id="val-sat">112%</span>
-            </div>
-            <input id="slider-sat" type="range" min="80" max="160" value="112" class="w-full" />
-          </div>
-        </div>
-
-        <!-- Flip Face & Caricature Pop Preset -->
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <button id="btn-flip-face" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-            <i data-lucide="flip-horizontal" class="w-3.5 h-3.5"></i>
-            <span>Flip Face</span>
-          </button>
-        </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer select-none px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50">
-            <input id="toggle-cutline" type="checkbox" checked class="rounded accent-red-600" />
-            <span>Show Scissor Cut-Guide</span>
-          </label>
-        </div>
-      </div>
     </aside>
   </main>
 
@@ -537,7 +439,7 @@
     const AI_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
 
     const state = {
-      activeModelId: 1,
+      activeModelId: 6, // Reindeer Ride: no cartoon beard over the chin, suits everyone
       modelImages: {},
       userPhoto: null,
       processedFaceCanvas: null,
@@ -565,9 +467,6 @@
       showDept: true,
       pureWhiteBg: true,
       showCutline: true,
-      isDragging: false,
-      dragStartX: 0,
-      dragStartY: 0,
       cameraStream: null,
       cameraMirror: true,
       countdownTimer: null,
@@ -643,19 +542,64 @@
       return (main ? canvasH * 0.085 : 0) + (sub ? canvasH * 0.05 : 0);
     }
 
-    function fitFont(ctx, text, weight, size, maxW, style = "") {
+    function fitFont(ctx, text, weight, size, maxW, style = "", family = "Inter, sans-serif") {
       let fs = size;
-      ctx.font = `${style} ${weight} ${Math.round(fs)}px Inter, sans-serif`;
+      ctx.font = `${style} ${weight} ${Math.round(fs)}px ${family}`;
       while (ctx.measureText(text).width > maxW && fs > 10) {
         fs *= 0.92;
-        ctx.font = `${style} ${weight} ${Math.round(fs)}px Inter, sans-serif`;
+        ctx.font = `${style} ${weight} ${Math.round(fs)}px ${family}`;
       }
       return fs;
     }
 
+    const COMIC_FONT = "Bangers, Fredoka, Impact, sans-serif";
+    const ROUND_FONT = "Fredoka, Inter, sans-serif";
+
+    // Bold cartoon lettering: thick dark outline under a bright fill
+    function outlinedText(ctx, text, x, y, fill, fs) {
+      ctx.lineJoin = "round";
+      ctx.lineWidth = Math.max(3, fs * 0.2);
+      ctx.strokeStyle = "#1c1917";
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = fill;
+      ctx.fillText(text, x, y);
+    }
+
+    // Comic banner with folded, notched ribbon tails
+    function comicBanner(ctx, x, y, w, h) {
+      const tail = h * 0.55;
+      const notch = h * 0.28;
+      const ink = Math.max(3, h * 0.07);
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineWidth = ink;
+      ctx.strokeStyle = "#1c1917";
+      [[x, -1], [x + w, 1]].forEach(([edge, dir]) => {
+        ctx.fillStyle = "#7f1d1d";
+        ctx.beginPath();
+        ctx.moveTo(edge - dir * h * 0.25, y + h * 0.18);
+        ctx.lineTo(edge + dir * tail, y + h * 0.18);
+        ctx.lineTo(edge + dir * (tail - notch), y + h * 0.59);
+        ctx.lineTo(edge + dir * tail, y + h);
+        ctx.lineTo(edge - dir * h * 0.25, y + h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+      const g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, "#ef4444");
+      g.addColorStop(1, "#b91c1c");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h * 0.82, h * 0.16);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawLabels(ctx, canvasW, canvasH, contentBottom, contentW) {
       const { main, sub } = getLabelLines();
-      if (!main && !sub) return;
+      if (!main && !sub) return; // names and taglines are optional: nothing drawn when blank
       const badgeH = canvasH * 0.068;
       const subH = canvasH * 0.04;
       const total = (main ? badgeH : 0) + (sub ? subH + canvasH * 0.01 : 0);
@@ -665,25 +609,17 @@
       ctx.textBaseline = "middle";
       if (main) {
         const nameText = main.toUpperCase();
-        fitFont(ctx, nameText, 800, badgeH * 0.56, canvasW * 0.84 - badgeH * 1.3);
+        const fs = fitFont(ctx, nameText, 400, badgeH * 0.62, canvasW * 0.72 - badgeH * 1.3, "", COMIC_FONT);
         const textW = ctx.measureText(nameText).width;
-        const badgeW = Math.min(canvasW * 0.86, Math.max(contentW * 0.48, textW + badgeH * 1.3));
+        const badgeW = Math.min(canvasW * 0.74, Math.max(contentW * 0.48, textW + badgeH * 1.3));
         const badgeX = (canvasW - badgeW) / 2;
-        ctx.fillStyle = "#b91c1c";
-        ctx.beginPath();
-        ctx.roundRect(badgeX, y, badgeW, badgeH, badgeH / 2);
-        ctx.fill();
-        ctx.lineWidth = Math.max(2, canvasW * 0.004);
-        ctx.strokeStyle = "#f59e0b";
-        ctx.stroke();
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(nameText, canvasW / 2, y + badgeH / 2 + 1);
+        comicBanner(ctx, badgeX, y, badgeW, badgeH);
+        outlinedText(ctx, nameText, canvasW / 2, y + badgeH * 0.42, "#fcd34d", fs);
         y += badgeH + canvasH * 0.01;
       }
       if (sub) {
-        fitFont(ctx, sub, 700, subH * 0.72, canvasW * 0.9, "italic");
-        ctx.fillStyle = "#065f46";
-        ctx.fillText(sub, canvasW / 2, y + subH / 2);
+        const fs = fitFont(ctx, sub, 700, subH * 0.78, canvasW * 0.9, "", ROUND_FONT);
+        outlinedText(ctx, sub, canvasW / 2, y + subH / 2, "#ffffff", fs * 0.8);
       }
       ctx.restore();
     }
@@ -1248,7 +1184,7 @@
       const img = new Image();
       img.onload = () => {
         setSlotPhoto(slot, img);
-        showToast(state.groupSize > 1 ? `Sample face loaded for Person ${slot + 1}.` : "Sample face loaded! Drag or zoom to test.");
+        showToast(state.groupSize > 1 ? `Sample face loaded for Person ${slot + 1}.` : "Sample face loaded!");
       };
       img.src = c.toDataURL("image/png");
     }
@@ -1263,14 +1199,6 @@
       state.faceFlip = false;
       state.brightness = 100;
       state.saturation = 112;
-      document.getElementById("slider-zoom").value = 100;
-      document.getElementById("val-zoom").textContent = "100%";
-      document.getElementById("slider-rotate").value = 0;
-      document.getElementById("val-rotate").textContent = "0°";
-      document.getElementById("slider-bright").value = 100;
-      document.getElementById("val-bright").textContent = "100%";
-      document.getElementById("slider-sat").value = 112;
-      document.getElementById("val-sat").textContent = "112%";
     }
 
     // ---------- People slots (Solo / Duo / Trio / Squad) ----------
@@ -1301,20 +1229,15 @@
       reader.readAsDataURL(file);
     }
 
-    function updatePhotoButtonLabels() {
-      const suffix = state.groupSize > 1 ? ` · P${state.activeSlot + 1}` : "";
-      document.getElementById("take-photo-label").textContent = `Take Photo${suffix}`;
-      document.getElementById("upload-photo-label").textContent = `Upload Photo${suffix}`;
-    }
-
     function highlightActiveSlot() {
       document.querySelectorAll("#people-slots .person-slot").forEach(card => {
         const active = Number(card.dataset.idx) === state.activeSlot && state.groupSize > 1;
         card.classList.toggle("border-red-500", active);
         card.classList.toggle("bg-red-50", active);
         card.classList.toggle("border-slate-200", !active);
+        // Only the active person shows the Take Photo / Upload Photo pair
+        card.querySelector(".photo-actions").classList.toggle("hidden", Number(card.dataset.idx) !== state.activeSlot);
       });
-      updatePhotoButtonLabels();
     }
 
     function setActiveSlot(idx) {
@@ -1339,7 +1262,9 @@
       activePeople().forEach((person, i) => {
         const card = document.createElement("div");
         card.dataset.idx = i;
-        card.className = "person-slot rounded-xl border-2 border-slate-200 p-2 flex items-center gap-2.5 cursor-pointer transition";
+        card.className = "person-slot rounded-xl border-2 border-slate-200 p-2 flex flex-col gap-2 cursor-pointer transition";
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-2.5";
         card.addEventListener("click", () => setActiveSlot(i));
 
         const thumb = document.createElement("div");
@@ -1367,15 +1292,28 @@
           renderPreview();
         });
 
-        card.append(thumb, nameInput,
-          slotIconButton("camera", `Take photo for person ${i + 1}`, () => { setActiveSlot(i); openCamera(); }),
-          slotIconButton("upload", `Upload photo for person ${i + 1}`, () => { setActiveSlot(i); document.getElementById("file-upload").click(); }));
+        row.append(thumb, nameInput);
         if (person.photo) {
-          card.appendChild(slotIconButton("x", `Remove photo for person ${i + 1}`, () => {
+          row.appendChild(slotIconButton("x", `Remove photo for person ${i + 1}`, () => {
             if (i === 0) state.processedFaceCanvas = null;
             setSlotPhoto(i, null);
           }));
         }
+        const actions = document.createElement("div");
+        actions.className = "photo-actions grid grid-cols-2 gap-2";
+        const label = state.groupSize > 1 ? ` · P${i + 1}` : "";
+        const takeBtn = document.createElement("button");
+        takeBtn.type = "button";
+        takeBtn.className = "px-3 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2";
+        takeBtn.innerHTML = `<i data-lucide="camera" class="w-4 h-4"></i><span>Take Photo${label}</span>`;
+        takeBtn.addEventListener("click", (e) => { e.stopPropagation(); setActiveSlot(i); openCamera(); });
+        const uploadBtn = document.createElement("button");
+        uploadBtn.type = "button";
+        uploadBtn.className = "px-3 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2";
+        uploadBtn.innerHTML = `<i data-lucide="upload" class="w-4 h-4"></i><span>Upload Photo${label}</span>`;
+        uploadBtn.addEventListener("click", (e) => { e.stopPropagation(); setActiveSlot(i); document.getElementById("file-upload").click(); });
+        actions.append(takeBtn, uploadBtn);
+        card.append(row, actions);
         wrap.appendChild(card);
       });
       highlightActiveSlot();
@@ -1401,9 +1339,6 @@
       updateGroupSizeButtons();
       document.getElementById("describe-label").textContent =
         { 1: "Describe the person", 2: "Describe the duo", 3: "Describe the trio", 4: "Describe the gang" }[n];
-      document.getElementById("group-fit-note").classList.toggle("hidden", n === 1);
-      document.getElementById("solo-fit-controls").classList.toggle("opacity-40", n > 1);
-      document.getElementById("solo-fit-controls").classList.toggle("pointer-events-none", n > 1);
       document.getElementById("name-suggestions").innerHTML = "";
       renderPeopleSlots();
       renderModelGrid();
@@ -1422,7 +1357,7 @@
       const slot = state.activeSlot;
       loadImageFile(file, (img) => {
         setSlotPhoto(slot, img);
-        showToast(state.groupSize > 1 ? `Photo added for Person ${slot + 1}.` : "Photo loaded! Drag face directly on canvas to fit.");
+        showToast(state.groupSize > 1 ? `Photo added for Person ${slot + 1}.` : "Photo loaded and auto-fitted!");
       });
       e.target.value = "";
     });
@@ -1443,7 +1378,7 @@
       const slot = state.activeSlot;
       loadImageFile(file, (img) => {
         setSlotPhoto(slot, img);
-        showToast(state.groupSize > 1 ? `Photo added for Person ${slot + 1}.` : "Photo dropped in! Drag or zoom to align.");
+        showToast(state.groupSize > 1 ? `Photo added for Person ${slot + 1}.` : "Photo dropped in and auto-fitted!");
       });
     });
 
@@ -1522,7 +1457,6 @@
       img.src = cap.toDataURL("image/png");
     }
 
-    document.getElementById("btn-open-camera").addEventListener("click", openCamera);
     document.getElementById("btn-close-camera").addEventListener("click", stopCamera);
     document.getElementById("btn-mirror-cam").addEventListener("click", () => {
       state.cameraMirror = !state.cameraMirror;
@@ -1546,131 +1480,13 @@
       }, 900);
     });
 
-    // Direct canvas drag & wheel zoom
-    function getPointerPos(e) {
-      const rect = previewCanvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: ((clientX - rect.left) / rect.width) * previewCanvas.width,
-        y: ((clientY - rect.top) / rect.height) * previewCanvas.height
-      };
-    }
-
-    function startDrag(e) {
-      if (!state.userPhoto || state.groupSize > 1 || state.aiGeneratedImg) return;
-      state.isDragging = true;
-      const p = getPointerPos(e);
-      state.dragStartX = p.x;
-      state.dragStartY = p.y;
-    }
-
-    function moveDrag(e) {
-      if (!state.isDragging || !state.userPhoto) return;
-      e.preventDefault();
-      const p = getPointerPos(e);
-      const dx = p.x - state.dragStartX;
-      const dy = p.y - state.dragStartY;
-      state.dragStartX = p.x;
-      state.dragStartY = p.y;
-      state.faceOffsetX += dx / 260;
-      state.faceOffsetY += dy / 260;
-      renderPreview();
-    }
-
-    function endDrag() {
-      state.isDragging = false;
-    }
-
-    previewCanvas.addEventListener("mousedown", startDrag);
-    window.addEventListener("mousemove", moveDrag);
-    window.addEventListener("mouseup", endDrag);
-    previewCanvas.addEventListener("touchstart", startDrag, { passive: false });
-    window.addEventListener("touchmove", moveDrag, { passive: false });
-    window.addEventListener("touchend", endDrag);
-
-    previewCanvas.addEventListener("wheel", (e) => {
-      if (!state.userPhoto || state.groupSize > 1 || state.aiGeneratedImg) return;
-      e.preventDefault();
-      const delta = e.deltaY < 0 ? 5 : -5;
-      const slider = document.getElementById("slider-zoom");
-      const next = Math.min(260, Math.max(40, Number(slider.value) + delta));
-      slider.value = next;
-      state.faceZoom = next / 100;
-      document.getElementById("val-zoom").textContent = `${next}%`;
-      renderPreview();
-    }, { passive: false });
-
-    // Sliders & controls
-    document.getElementById("slider-zoom").addEventListener("input", (e) => {
-      state.faceZoom = Number(e.target.value) / 100;
-      document.getElementById("val-zoom").textContent = `${e.target.value}%`;
-      renderPreview();
-    });
-    document.getElementById("slider-rotate").addEventListener("input", (e) => {
-      state.faceRotate = Number(e.target.value);
-      document.getElementById("val-rotate").textContent = `${e.target.value}°`;
-      renderPreview();
-    });
-    document.getElementById("slider-bright").addEventListener("input", (e) => {
-      state.brightness = Number(e.target.value);
-      document.getElementById("val-bright").textContent = `${e.target.value}%`;
-      renderPreview();
-    });
-    document.getElementById("slider-sat").addEventListener("input", (e) => {
-      state.saturation = Number(e.target.value);
-      document.getElementById("val-sat").textContent = `${e.target.value}%`;
-      renderPreview();
-    });
+    // Face is auto-fitted at centered scale: no canvas drag or wheel zoom, so mobile scrolling never moves it
     document.getElementById("toggle-print-bg").addEventListener("change", (e) => {
       state.pureWhiteBg = e.target.checked;
       renderPreview();
     });
     document.getElementById("toggle-cutline").addEventListener("change", (e) => {
       state.showCutline = e.target.checked;
-      renderPreview();
-    });
-    document.getElementById("btn-flip-face").addEventListener("click", () => {
-      state.faceFlip = !state.faceFlip;
-      renderPreview();
-    });
-    function updateFaceStyleButtons() {
-      document.querySelectorAll(".face-style-btn").forEach(btn => {
-        const isActive = btn.dataset.style === state.faceStyle;
-        btn.className = isActive
-          ? "face-style-btn px-2 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white shadow-sm transition"
-          : "face-style-btn px-2 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition";
-      });
-    }
-
-    document.querySelectorAll(".face-style-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.faceStyle = btn.dataset.style;
-        updateFaceStyleButtons();
-        rebuildProcessedFace();
-        renderPreview();
-      });
-    });
-
-    document.getElementById("slider-caricature").addEventListener("input", (e) => {
-      state.caricatureStrength = Number(e.target.value);
-      document.getElementById("val-caricature").textContent = `${e.target.value}%`;
-      if (state.faceStyle === "original" && state.caricatureStrength > 0) {
-        state.faceStyle = "caricature";
-        updateFaceStyleButtons();
-      }
-      rebuildProcessedFace();
-      renderPreview();
-    });
-
-    document.getElementById("btn-reset-face").addEventListener("click", () => {
-      resetFaceTransform();
-      state.faceStyle = "caricature";
-      state.caricatureStrength = 75;
-      document.getElementById("slider-caricature").value = 75;
-      document.getElementById("val-caricature").textContent = "75%";
-      updateFaceStyleButtons();
-      rebuildProcessedFace();
       renderPreview();
     });
     document.getElementById("btn-demo-face").addEventListener("click", loadDemoFace);
@@ -1683,15 +1499,40 @@
     });
 
     // Download Single High-Res PNG
-    document.getElementById("btn-download-single").addEventListener("click", () => {
-      const url = generateHighResDataUrl();
-      const model = getActivePose();
-      const safeName = (getNamesText() || `merrytoon_${model.id}`).replace(/[^a-z0-9_-]/gi, "_").slice(0, 60);
+    function exportFileName() {
+      return (getNamesText() || `merrytoon_${getActivePose().id}`).replace(/[^a-z0-9_-]/gi, "_").slice(0, 60) + "_300dpi.png";
+    }
+
+    function downloadDataUrl(url, filename) {
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${safeName}_300dpi.png`;
+      a.download = filename;
       a.click();
+    }
+
+    document.getElementById("btn-download-single").addEventListener("click", () => {
+      downloadDataUrl(generateHighResDataUrl(), exportFileName());
       showToast("High-res PNG downloaded (1800×2200 px)!");
+    });
+
+    // 1-tap share (WhatsApp, Instagram...) via the phone's share sheet; download where unsupported
+    document.getElementById("btn-share").addEventListener("click", async () => {
+      const url = generateHighResDataUrl();
+      // Built synchronously so the share sheet still counts as a direct response to the tap
+      const bin = atob(url.split(",")[1]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const pngFile = new File([bytes], exportFileName(), { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [pngFile] })) {
+        try {
+          await navigator.share({ files: [pngFile], title: "MerryToon Booth" });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return; // user closed the share sheet
+        }
+      }
+      downloadDataUrl(url, exportFileName());
+      showToast("Sharing isn't available here, so the PNG was downloaded instead.");
     });
 
     // Add to A4 Print Queue
@@ -2142,9 +1983,25 @@
       const nameBank = [];
       if (names.length === 1) nameBank.push(`${names[0]} Claus`, `${names[0]} the Merry`);
       if (names.length >= 2) nameBank.push(`${getNamesText()} Inc.`);
+      // Weave the user's own words (e.g. "cool", "coffee", "bugs") into taglines, sized to Solo/Duo/Trio/Squad
+      const STOP = new Set("the and for with who his her their they them always loves love likes like very really just that this from into over at to of in on is are was be a an my our your its every all at by or not has have".split(" "));
+      const words = [...new Set((state.describe.match(/[a-z][a-z'-]{2,}/gi) || [])
+        .map(w => w.toLowerCase()).filter(w => !STOP.has(w)))]
+        .map(w => w[0].toUpperCase() + w.slice(1));
+      const group = GROUP_LABELS[n];
+      const shortDept = dept.split(/\s+/)[0] || "";
+      const wordTemplates = n === 1
+        ? [w => `${w} Claus`, w => `Captain ${w}`, w => `The ${w} Elf`, w => `Sir ${w}-a-Lot`, w => `${w}-Powered Santa`]
+        : [w => `The ${w} ${group}`, w => `${w} Elves United`, w => `${group} of ${w}`, w => `Team ${w} Ho-Ho`, w => `The ${w} Sleigh Crew`];
+      const wordBank = words.flatMap(w => pickRandom(wordTemplates, 2).map(t => t(w)));
+      const comboBank = [];
+      if (words[0] && shortDept) comboBank.push(`${shortDept}${/s$/i.test(shortDept) ? "'" : "'s"} ${words[0]} ${n === 1 ? "Elf" : group}`);
+      if (shortDept) comboBank.push(n === 1 ? `${shortDept} Santa Supreme` : `${shortDept} ${group} Goals`);
       const out = [...new Set([
-        ...pickRandom(keywordBank, 2),
-        ...pickRandom(deptBank, 2),
+        ...pickRandom(wordBank, 2),
+        ...pickRandom(keywordBank, 1),
+        ...pickRandom(comboBank, 1),
+        ...pickRandom(deptBank, 1),
         ...pickRandom(nameBank, 1),
         ...pickRandom(bank, 5)
       ])].filter(t => t.length <= 40);
@@ -2196,12 +2053,20 @@
     }
 
     document.getElementById("btn-suggest-names").addEventListener("click", async () => {
+      if (!state.apiKey) {
+        renderNameSuggestions(localFunnyNames());
+        return;
+      }
       const btn = document.getElementById("btn-suggest-names");
       btn.disabled = true;
       btn.classList.add("opacity-60");
       let list;
       try {
-        list = state.apiKey ? await aiFunnyNames() : localFunnyNames();
+        // Fall back to the offline generator if the AI is slow, so the booth never hangs
+        list = await Promise.race([
+          aiFunnyNames(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000))
+        ]);
       } catch (e) {
         list = localFunnyNames();
       }
@@ -2235,6 +2100,10 @@
     document.getElementById("btn-generate-ai").addEventListener("click", generateFullAiCaricature);
 
     // Init
+    // Canvas text needs the cartoon fonts downloaded first; redraw once they arrive
+    if (document.fonts) {
+      Promise.all(["40px Bangers", "700 40px Fredoka"].map(f => document.fonts.load(f))).then(renderPreview, () => {});
+    }
     loadAiConfig();
     renderDeptPills();
     setGroupSize(1);
