@@ -8,7 +8,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bangers&family=Fredoka:wght@700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bangers&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Bebas+Neue&display=swap');
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: #f8fafc;
@@ -35,6 +35,68 @@
     input[type="range"] {
       accent-color: #dc2626;
     }
+
+    /* ===== Redesign preview skins (?ui=a|b|c): CSS + show/hide only, same DOM and handlers ===== */
+    html[data-ui] #view-studio { display: flex; flex-direction: column; max-width: 36rem; gap: 1rem; padding-bottom: 7.5rem; }
+    html[data-ui] #view-studio > section, html[data-ui] #view-studio > aside { display: contents; }
+    html[data-ui] [data-step="who"] { order: 1; }
+    html[data-ui] [data-step="pose"] { order: 2; }
+    html[data-ui] [data-step="words"] { order: 3; }
+    html[data-ui] [data-step="make"] { order: 4; }
+    html[data-ui] footer { display: none; }
+    html[data-ui] #toast { bottom: 6.75rem; left: 1rem; right: 1rem; max-width: none; }
+    html[data-ui] #stage-wrapper { min-height: 0 !important; padding: 12px !important; }
+    /* leave room for header, card bars, export row and the fixed step bar so Share never hides under it */
+    html[data-ui] #preview-canvas { max-height: max(200px, calc(100svh - 500px)); }
+    .ui-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+    .ui-bar[hidden], .ui-switch[hidden] { display: none !important; }
+    .ui-bar .ui-in { max-width: 36rem; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+
+    /* A · Booth Wizard: claymorphism, Fredoka + Nunito, one step per screen */
+    html[data-ui="a"] body { font-family: 'Nunito', sans-serif; background: radial-gradient(circle at 20% 0%, #ffe4e6 0, transparent 45%), radial-gradient(circle at 90% 30%, #dcfce7 0, transparent 40%), #fff7ed; }
+    html[data-ui="a"] h1, html[data-ui="a"] h2, html[data-ui="a"] .ui-bar { font-family: 'Fredoka', sans-serif; }
+    html[data-ui="a"] #view-studio h2 { font-size: 1.3rem; }
+    html[data-ui="a"] #view-studio:not([data-cur="who"]) [data-step="who"],
+    html[data-ui="a"] #view-studio:not([data-cur="pose"]) [data-step="pose"],
+    html[data-ui="a"] #view-studio:not([data-cur="words"]) [data-step="words"],
+    html[data-ui="a"] #view-studio:not([data-cur="make"]) [data-step="make"] { display: none !important; }
+    html[data-ui="a"] #view-studio [data-step]:not(#camera-panel) { border: 3px solid #fecdd3 !important; border-radius: 28px !important; box-shadow: 0 8px 0 -1px #fecdd3, 0 22px 34px -16px rgba(190, 18, 60, .35) !important; }
+    html[data-ui="a"] #view-studio button { border-radius: 9999px; }
+    html[data-ui="a"] .ui-bar { background: #fffffff2; border-top: 3px solid #fecdd3; }
+
+    /* B · Guided Studio: soft aurora glass, result on top, one section open at a time */
+    html[data-ui="b"] body { background: linear-gradient(160deg, #fff1f2 0%, #f0fdf4 55%, #fefce8 100%) fixed; }
+    html[data-ui="b"] h1 { font-family: 'Bangers', cursive; letter-spacing: .04em; font-weight: 400; font-size: 1.45rem; }
+    html[data-ui="b"] [data-step="make"] { order: 0; }
+    html[data-ui="b"] #view-studio [data-step]:not(#camera-panel) { position: relative; background: rgba(255, 255, 255, .82) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: #ffffff !important; border-radius: 22px !important; box-shadow: 0 10px 30px -14px rgba(15, 23, 42, .25) !important; transition: max-height .25s ease-out; }
+    html[data-ui="b"] #view-studio:not([data-cur="who"]) [data-step="who"]:not(#camera-panel),
+    html[data-ui="b"] #view-studio:not([data-cur="pose"]) [data-step="pose"],
+    html[data-ui="b"] #view-studio:not([data-cur="words"]) [data-step="words"] { max-height: 62px; overflow: hidden; cursor: pointer; opacity: .8; }
+    html[data-ui="b"] #view-studio:not([data-cur="who"]) [data-step="who"]:not(#camera-panel)::after,
+    html[data-ui="b"] #view-studio:not([data-cur="pose"]) [data-step="pose"]::after,
+    html[data-ui="b"] #view-studio:not([data-cur="words"]) [data-step="words"]::after { content: "Edit \25BE"; position: absolute; right: 12px; top: 14px; font-size: 11px; font-weight: 800; color: #dc2626; background: #fff; border: 1px solid #fecaca; padding: 4px 10px; border-radius: 9999px; }
+    html[data-ui="b"] #view-studio:not([data-cur="who"]) #camera-panel { display: none !important; }
+    html[data-ui="b"] .ui-bar { background: rgba(255, 255, 255, .9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid #e2e8f0; }
+
+    /* C · Camera-First: OLED dark + gold, Bebas Neue, preview always on top, bottom tabs */
+    html[data-ui="c"] body { background: #0a0a0a; color: #fafafa; }
+    html[data-ui="c"] .bg-white, html[data-ui="c"] .bg-slate-50 { background-color: #141414 !important; }
+    html[data-ui="c"] .bg-slate-100 { background-color: #1f1f1f !important; }
+    html[data-ui="c"] #ui-switch .bg-white { background-color: #fff !important; }
+    html[data-ui="c"] .border-slate-200, html[data-ui="c"] .border-slate-100 { border-color: #2a2a2a !important; }
+    html[data-ui="c"] .text-slate-900, html[data-ui="c"] .text-slate-800, html[data-ui="c"] .text-slate-700 { color: #f5f5f5 !important; }
+    html[data-ui="c"] .text-slate-600, html[data-ui="c"] .text-slate-500 { color: #a3a3a3 !important; }
+    html[data-ui="c"] .text-slate-400 { color: #737373 !important; }
+    html[data-ui="c"] input[type="text"], html[data-ui="c"] input[type="password"], html[data-ui="c"] textarea, html[data-ui="c"] select { background: #1c1c1c !important; color: #fafafa !important; border-color: #333 !important; }
+    html[data-ui="c"] .from-red-50, html[data-ui="c"] .from-red-50.to-emerald-50 { background: #111 !important; }
+    html[data-ui="c"] h1, html[data-ui="c"] h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: .05em; }
+    html[data-ui="c"] h1 { font-size: 1.6rem; color: #facc15 !important; }
+    html[data-ui="c"] #view-studio h2 { font-size: 1.35rem; }
+    html[data-ui="c"] [data-step="make"] { order: 0; }
+    html[data-ui="c"] #view-studio:not([data-cur="who"]) [data-step="who"],
+    html[data-ui="c"] #view-studio:not([data-cur="pose"]) [data-step="pose"],
+    html[data-ui="c"] #view-studio:not([data-cur="words"]) [data-step="words"] { display: none !important; }
+    html[data-ui="c"] .ui-bar { background: rgba(10, 10, 10, .92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid #262626; }
     @media print {
       body * {
         visibility: hidden !important;
@@ -98,6 +160,9 @@
     </div>
   </header>
 
+  <!-- Redesign preview: switch skins (shown only with ?ui=) -->
+  <div id="ui-switch" class="ui-switch" hidden></div>
+
   <!-- Toast notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -109,7 +174,7 @@
     <!-- Left Column: Photo Source + Canvas Preview -->
     <section class="lg:col-span-7 flex flex-col gap-4">
       <!-- Group Size + People Slots -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-col gap-3">
+      <div data-step="who" class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
             <i data-lucide="users" class="w-4 h-4 text-red-600"></i>
@@ -132,7 +197,7 @@
       </div>
 
       <!-- Live Camera Panel (Hidden until opened) -->
-      <div id="camera-panel" class="hidden bg-slate-950 rounded-2xl overflow-hidden shadow-lg border border-slate-800 relative">
+      <div id="camera-panel" data-step="who" class="hidden bg-slate-950 rounded-2xl overflow-hidden shadow-lg border border-slate-800 relative">
         <div class="relative aspect-[4/3] w-full bg-black flex items-center justify-center overflow-hidden">
           <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
           <!-- Oval face alignment guide -->
@@ -170,7 +235,7 @@
       </div>
 
       <!-- Main Interactive Canvas Card -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div data-step="make" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs text-slate-500">
           <span class="font-semibold text-slate-700 flex items-center gap-1.5">
             <i data-lucide="image" class="w-3.5 h-3.5 text-red-600"></i>
@@ -260,7 +325,7 @@
     <!-- Right Column: 10 Creative Models + Face Fit Controls -->
     <aside class="lg:col-span-5 flex flex-col gap-4">
       <!-- Single compact pose card (auto-selected per group size) -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+      <div data-step="pose" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
         <div class="flex items-center gap-3">
           <div id="pose-thumb" class="w-14 h-14 shrink-0 rounded-xl bg-gradient-to-br from-red-50 to-emerald-50 border border-slate-200 flex items-center justify-center overflow-hidden text-3xl leading-none"></div>
           <div class="min-w-0 flex-1">
@@ -277,7 +342,7 @@
       </div>
 
       <!-- Department & Funny Taglines -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
+      <div data-step="words" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
         <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
           <i data-lucide="tag" class="w-4 h-4 text-amber-600"></i>
           <span>Department &amp; Funny Tagline</span>
@@ -395,6 +460,8 @@
       </div>
     </div>
   </div>
+
+  <nav id="ui-bar" class="ui-bar" aria-label="Booth steps" hidden></nav>
 
   <footer class="border-t border-slate-200 bg-white py-3 px-4 text-center text-xs text-slate-500">
     MerryToon Booth — Christmas Celebration · Created by <span class="font-semibold text-slate-700">Gopinath Bayye</span>
@@ -2162,6 +2229,104 @@
     renderModelGrid();
     preloadModels();
     renderPrintSheetView();
+
+    // Redesign preview skins (?ui=a|b|c). Steps only show/hide sections of the one page, so photos, pose and text never move or reset.
+    (function () {
+      const STEPS = ["who", "pose", "words", "make"];
+      const NAMES = { who: "Who", pose: "Pose", words: "Words", make: "Make it" };
+      const ICONS = { who: "users", pose: "drama", words: "tag" };
+      const SKINS = { a: "A · Wizard", b: "B · Guided", c: "C · Camera" };
+      const studio = document.getElementById("view-studio");
+      const bar = document.getElementById("ui-bar");
+      const sw = document.getElementById("ui-switch");
+      const root = document.documentElement;
+      const params = new URLSearchParams(location.search);
+      let ui = null;
+      let cur = "who";
+
+      function el(tag, cls, html, onClick) {
+        const n = document.createElement(tag);
+        n.className = cls;
+        n.innerHTML = html;
+        if (tag === "button") n.type = "button";
+        if (onClick) n.addEventListener("click", onClick);
+        return n;
+      }
+      function generate() {
+        if (ui !== "a") studio.querySelector('[data-step="make"]').scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("btn-generate-ai").click();
+      }
+      function go(step) {
+        cur = step;
+        studio.dataset.cur = step;
+        render();
+        if (ui === "a" || ui === "c") window.scrollTo({ top: 0, behavior: "smooth" });
+        if (ui === "b") studio.querySelector(`[data-step="${step}"]`).scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      function render() {
+        bar.innerHTML = "";
+        const row = el("div", "ui-in", "");
+        const i = STEPS.indexOf(cur);
+        if (ui === "a") {
+          row.appendChild(el("button", `w-12 h-12 rounded-full border-2 border-rose-200 bg-white text-rose-600 text-lg font-bold ${i === 0 ? "opacity-30 pointer-events-none" : ""}`, "&#9664;", () => go(STEPS[i - 1])));
+          const dots = el("div", "flex-1 flex items-center justify-center gap-1.5", "");
+          STEPS.forEach((s, k) => dots.appendChild(el("button", `h-2.5 rounded-full transition-all ${k === i ? "w-8 bg-red-600" : k < i ? "w-2.5 bg-emerald-500" : "w-2.5 bg-rose-200"}`, "", () => go(s))));
+          const lbl = el("div", "flex-1 flex flex-col items-center gap-1", `<span class="text-[11px] font-bold text-rose-700">Step ${i + 1} of 4 · ${NAMES[cur]}</span>`);
+          lbl.appendChild(dots);
+          row.appendChild(lbl);
+          row.appendChild(i < 3
+            ? el("button", "h-12 px-5 rounded-full bg-red-600 text-white font-bold shadow-[0_5px_0_#991b1b] active:translate-y-0.5", `Next: ${NAMES[STEPS[i + 1]]} &#9654;`, () => go(STEPS[i + 1]))
+            : el("button", "h-12 px-5 rounded-full bg-gradient-to-r from-red-600 to-amber-500 text-white font-bold shadow-[0_5px_0_#9a3412]", "&#10024; Generate", generate));
+        } else if (ui === "b") {
+          const k = Math.min(i, 2);
+          const chips = el("div", "flex-1 min-w-0 flex items-center gap-1", "");
+          STEPS.slice(0, 3).forEach((s, n) => chips.appendChild(el("button", `px-2.5 py-1.5 rounded-full text-[11px] font-bold border ${n === k ? "bg-slate-900 text-white border-slate-900" : n < k ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-white text-slate-500 border-slate-200"}`, `${n < k ? "&#10003;" : n + 1} ${NAMES[s]}`, () => go(s))));
+          row.appendChild(chips);
+          row.appendChild(k < 2
+            ? el("button", "shrink-0 h-11 px-4 rounded-2xl bg-slate-900 text-white text-sm font-bold", `Next &#9654;`, () => go(STEPS[k + 1]))
+            : el("button", "shrink-0 h-11 px-4 rounded-2xl bg-gradient-to-r from-red-600 to-amber-500 text-white text-sm font-bold shadow-md", "&#10024; Generate", generate));
+        } else if (ui === "c") {
+          const tab = s => el("button", `flex-1 flex flex-col items-center gap-0.5 py-1 text-[11px] font-bold ${s === cur ? "text-yellow-400" : "text-neutral-400"}`, `<i data-lucide="${ICONS[s]}" class="w-5 h-5"></i><span>${NAMES[s]}</span>`, () => go(s));
+          row.append(tab("who"), tab("pose"));
+          row.appendChild(el("button", "w-16 h-16 -mt-6 rounded-full bg-yellow-400 text-neutral-950 ring-4 ring-neutral-900 shadow-lg flex items-center justify-center shrink-0", '<i data-lucide="wand-2" class="w-7 h-7"></i>', generate));
+          row.lastChild.setAttribute("aria-label", "Generate caricature");
+          row.append(tab("words"), el("button", "flex-1 flex flex-col items-center gap-0.5 py-1 text-[11px] font-bold text-neutral-400", '<i data-lucide="printer" class="w-5 h-5"></i><span>Print</span>', () => document.getElementById("tab-sheet").click()));
+        }
+        bar.appendChild(row);
+        if (window.lucide) lucide.createIcons();
+      }
+      function renderSwitch() {
+        sw.innerHTML = "";
+        const row = el("div", "max-w-xl mx-auto px-3 py-2 flex items-center gap-1.5 overflow-x-auto text-xs", '<span class="font-bold text-amber-900 shrink-0">Preview design:</span>');
+        [["", "Current"], ...Object.entries(SKINS)].forEach(([k, label]) => row.appendChild(el("button", `shrink-0 px-2.5 py-1 rounded-full font-bold border ${(ui || "") === k ? "bg-amber-500 border-amber-500 text-slate-950" : "bg-white border-amber-200 text-amber-900"}`, label, () => setUi(k))));
+        sw.appendChild(row);
+      }
+      function setUi(m) {
+        ui = SKINS[m] ? m : null;
+        if (ui) root.dataset.ui = ui; else delete root.dataset.ui;
+        const u = new URL(location.href);
+        u.searchParams.set("ui", ui || "0");
+        history.replaceState(null, "", u);
+        bar.hidden = !ui || studio.classList.contains("hidden");
+        renderSwitch();
+        go(cur === "make" && ui !== "a" ? "words" : cur);
+      }
+      // Collapsed sections in B open on tap instead of firing the control under the finger
+      studio.addEventListener("click", (e) => {
+        if (ui !== "b") return;
+        const card = e.target.closest("[data-step]");
+        if (!card || card.dataset.step === "make" || card.dataset.step === cur) return;
+        e.preventDefault();
+        e.stopPropagation();
+        go(card.dataset.step);
+      }, true);
+      new MutationObserver(() => { bar.hidden = !ui || studio.classList.contains("hidden"); }).observe(studio, { attributes: true, attributeFilter: ["class"] });
+      if (params.has("ui")) {
+        sw.hidden = false;
+        sw.className = "ui-switch bg-amber-50 border-b border-amber-200";
+        setUi(params.get("ui"));
+      }
+    })();
     if (window.lucide) lucide.createIcons();
   </script>
 </body>
