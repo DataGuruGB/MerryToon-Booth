@@ -1975,6 +1975,8 @@
       return data;
     }
 
+    const IDENTITY_LOCK = "CRITICAL IDENTITY LOCK: Use each attached headshot strictly as the exact facial reference in left-to-right order (Image 1 = Person 1 on the far left, Image 2 = Person 2 next, etc.). Preserve 100% of every person's exact real facial features, eye shape, eyebrows, nose, mouth, smile, jawline, skin tone, glasses, hairstyle, and facial hair so colleagues immediately recognize them. Do NOT distort, exaggerate, or beautify facial features—apply only subtle warm hand-painted illustration shading to the face so it blends naturally with the cartoon Santa body. Put all caricature exaggeration into the oversized bobblehead proportion and small full-body standing Santa poses side-by-side on a pure solid white background.";
+
     function buildCaricaturePrompt() {
       const n = state.groupSize;
       const pose = getActivePose();
@@ -1988,7 +1990,7 @@
       if (n === 1) {
         return [
           "Create a high-resolution, vibrant hand-painted digital illustration Santa Claus caricature portrait for an office Christmas celebration.",
-          "Use the provided headshot photograph strictly as the exact face reference: preserve 100% of this person's exact recognizable facial features, eyes, eyebrows, nose, smile, skin tone, hairstyle, glasses (if any), and facial hair (if any), rendered seamlessly in a polished, warm digital-painting caricature illustration style with smooth shading and crisp dark outlines—never change their identity or facial structure.",
+          IDENTITY_LOCK,
           "Use classic fun bobblehead caricature proportions (oversized expressive head on a smaller cute illustrated cartoon Santa Claus body) with a bright red-and-white Santa hat sitting neatly on top of their real hair.",
           `Draw the full Santa body in this exact pose: ${pose.poseDesc}.`,
           personality,
@@ -2000,8 +2002,10 @@
       const names = people.map((p, i) => p.name.trim() ? `Person ${i + 1} is ${p.name.trim()}` : "").filter(Boolean);
       return [
         `Create a high-resolution, vibrant hand-painted digital illustration group caricature of exactly ${n} colleagues for an office Christmas celebration.`,
-        `You are given ${n} separate headshot photographs, labelled Person 1 to Person ${n} in order. Use each headshot strictly as the exact face reference for that person only: preserve 100% of each person's recognizable facial features, eyes, eyebrows, nose, smile, skin tone, hairstyle, glasses (if any) and facial hair (if any). Every person must be clearly distinct and instantly recognizable—never merge, swap, duplicate, or invent faces, and include exactly ${n} people.`,
-        "Render all of them in one cohesive, consistent, polished hand-painted digital caricature style with smooth shading and crisp dark outlines, using fun bobblehead proportions (oversized expressive heads on smaller cute cartoon bodies) and festive Santa outfits or hats.",
+        `You are given ${n} separate close-up headshot photographs, labelled Image 1 to Image ${n} in left-to-right order.`,
+        IDENTITY_LOCK,
+        `Every person must be clearly distinct and instantly recognizable—never merge, swap, duplicate, or invent faces, and include exactly ${n} people.`,
+        "Render all of them in one cohesive, consistent hand-painted caricature style with crisp dark outlines, using fun bobblehead proportions (oversized heads on smaller cute cartoon bodies) and festive Santa outfits or hats.",
         `Scene and pose: ${pose.poseDesc}.`,
         names.length ? `For reference only (do not write names in the image): ${names.join("; ")}.` : "",
         personality,
@@ -2027,11 +2031,11 @@
       }
 
       const parts = [{ text: buildCaricaturePrompt() }];
+      // One close-up headshot per person, in left-to-right order, each labelled so the model maps Image N to Person N.
       activePeople().forEach((person, i) => {
-        if (state.groupSize > 1) {
-          const nm = person.name.trim();
-          parts.push({ text: `Person ${i + 1}${nm ? ` (${nm})` : ""} headshot:` });
-        }
+        const nm = person.name.trim();
+        const spot = i === 0 ? "far left" : `position ${i + 1} from the left`;
+        parts.push({ text: `Image ${i + 1} = Person ${i + 1}${nm ? ` (${nm})` : ""}, ${spot} — exact facial reference headshot:` });
         parts.push({ inlineData: { mimeType: "image/jpeg", data: photoToJpegBase64(person.photo) } });
       });
 
