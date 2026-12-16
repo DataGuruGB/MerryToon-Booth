@@ -259,22 +259,21 @@
 
     <!-- Right Column: 10 Creative Models + Face Fit Controls -->
     <aside class="lg:col-span-5 flex flex-col gap-4">
-      <!-- 10 Models Picker -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-            <i data-lucide="layout-grid" class="w-4 h-4 text-red-600"></i>
-            <span id="models-title">Choose Santa Model (10 Poses)</span>
-          </h2>
-          <div class="flex items-center gap-2">
-            <span id="models-subtitle" class="text-xs text-slate-400 hidden sm:inline">Face stays 100% real</span>
-            <button id="btn-random-model" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
-              <i data-lucide="shuffle" class="w-3.5 h-3.5 text-amber-600"></i>
-              <span>Random</span>
-            </button>
+      <!-- Single compact pose card (auto-selected per group size) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+        <div class="flex items-center gap-3">
+          <div id="pose-thumb" class="w-14 h-14 shrink-0 rounded-xl bg-gradient-to-br from-red-50 to-emerald-50 border border-slate-200 flex items-center justify-center overflow-hidden text-3xl leading-none"></div>
+          <div class="min-w-0 flex-1">
+            <span id="pose-badge" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-600 text-white">Solo · Pose 6 of 10</span>
+            <div id="pose-name" class="text-sm font-bold text-slate-900 leading-tight mt-1 truncate"></div>
+            <div id="pose-blurb" class="text-xs text-slate-500 leading-snug truncate"></div>
           </div>
         </div>
-        <div id="models-grid" class="grid grid-cols-5 gap-2"></div>
+        <div class="mt-2.5 flex items-stretch gap-2">
+          <button id="btn-pose-prev" type="button" aria-label="Previous pose" class="w-10 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-bold transition">&#9664;</button>
+          <button id="btn-random-model" type="button" class="flex-1 px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold shadow-sm transition">&#127922; Try Another Pose</button>
+          <button id="btn-pose-next" type="button" aria-label="Next pose" class="w-10 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-bold transition">&#9654;</button>
+        </div>
       </div>
 
       <!-- Department & Funny Taglines -->
@@ -418,21 +417,26 @@
     // Group poses (Duo / Trio / Squad) — rendered as a quick card locally, painted in full by the AI engine
     const GROUP_POSES = {
       2: [
-        { id: "d1", emoji: "🌟", name: "Star on Top", blurb: "One lifts the other to place the tree star", poseDesc: "Person 1 proudly lifts Person 2 high up on their shoulders so Person 2 can place a glowing golden star on top of a tall, beautifully decorated Christmas tree; both laughing, wearing festive Santa outfits" },
-        { id: "d2", emoji: "🛵", name: "Tandem Holiday Scooter", blurb: "Two on one festive scooter", poseDesc: "Person 1 drives a shiny red festive holiday scooter with Person 2 riding pillion behind, holding a bulging sack of wrapped gifts, scarves and Santa hats flying in the wind, both in bright red Santa suits" },
-        { id: "d3", emoji: "🎁", name: "Gift Tug-of-War", blurb: "Battle over one giant present", poseDesc: "Person 1 and Person 2 in a hilarious tug-of-war over one giant wrapped Christmas present, both leaning back dramatically with determined grins, the ribbon stretched between them, wearing Santa suits" },
-        { id: "d4", emoji: "🕶️", name: "Secret Santa Agents", blurb: "Spy-movie Santas, back to back", poseDesc: "Person 1 and Person 2 as stylish secret-agent Santas standing back to back in sleek red Santa suits with black sunglasses, holding candy canes like spy gadgets, a tiny glowing gift as the top-secret mission package" }
+        { id: "d1", emoji: "🐴", name: "Piggyback Chaos", blurb: "One gives a piggyback, the other spills coffee & confetti", poseDesc: "Person 1 standing and giving a hilarious piggyback ride to Person 2, who clings on while holding an overflowing coffee mug splashing everywhere and throwing a burst of confetti with the other hand, both laughing" },
+        { id: "d2", emoji: "🎁", name: "Gift Tug-of-War", blurb: "Both lean back yanking one giant present", poseDesc: "Person 1 and Person 2 leaning back dramatically in a tug-of-war, each pulling the opposite ribbon of one giant wrapped Christmas gift box between them, with determined funny grins" },
+        { id: "d3", emoji: "💃", name: "Bollywood Party Dance", blurb: "Hands up, full filmy party energy", poseDesc: "Person 1 and Person 2 doing an energetic Bollywood party dance pose side by side with hands raised high, one hip popped, big joyful smiles, sparkles and twinkles bursting around them" }
       ],
       3: [
-        { id: "t1", emoji: "🎄", name: "Human Pyramid Tree", blurb: "Pyramid to decorate the tree", poseDesc: "Person 1 and Person 2 kneel side by side forming the base of a wobbly human pyramid while Person 3 balances on their backs hanging a shiny ornament on a big Christmas tree, everyone laughing, all wearing festive Santa outfits" },
-        { id: "t2", emoji: "🛷", name: "Sleigh Express Chaos", blurb: "Three in a runaway sleigh", poseDesc: "all three crammed into a speeding runaway Christmas sleigh: Person 1 steering wildly, Person 2 clinging on to their Santa hat, Person 3 juggling presents that are flying out the back, snow spraying everywhere" },
-        { id: "t3", emoji: "🎸", name: "Christmas Carol Rock Band", blurb: "Guitar, vocals and drums", poseDesc: "a Christmas carol rock band on a small festive stage: Person 1 shredding an electric guitar, Person 2 singing into a microphone shaped like a candy cane, Person 3 on a drum kit decorated with wreaths and fairy lights, all in Santa outfits" }
+        { id: "t1", emoji: "🏆", name: "Crowd-Surfing Trophy", blurb: "Two hoist the third like a champion", poseDesc: "Person 1 and Person 3 standing and hoisting Person 2 horizontally above their heads like a crowd-surfing trophy, Person 2 holding a shiny golden gift box and flashing a peace sign, everyone cheering" },
+        { id: "t2", emoji: "🤫", name: "Office Gossip Comedy", blurb: "Whisper, gasp and a pointing coffee mug", poseDesc: "three standing side by side: Person 1 whispering secretly behind a raised hand, Person 2 dramatically shocked with both hands on their cheeks, Person 3 pointing playfully at Person 2 while holding a coffee mug" }
       ],
       4: [
-        { id: "q1", emoji: "🦌", name: "Overcrowded Flying Sleigh", blurb: "Four squeezed into one sleigh", poseDesc: "all four squeezed into one hilariously overloaded flying sleigh pulled by reindeer over snowy moonlit rooftops: Person 1 driving, Person 2, Person 3 and Person 4 waving and clutching tumbling presents, all in Santa hats" },
-        { id: "q2", emoji: "🎬", name: "Confetti Movie-Poster Walk", blurb: "Slow-mo heroic line-up", poseDesc: "Person 1, Person 2, Person 3 and Person 4 walking side by side toward the viewer in a slow-motion heroic movie-poster line-up, wearing Santa suits and cool sunglasses, confetti and snow exploding dramatically behind them" },
-        { id: "q3", emoji: "🎅", name: "Santa + 3 Reindeer Crew", blurb: "One Santa, three reindeer", poseDesc: "Person 1 dressed as Santa Claus holding the reins and laughing, while Person 2, Person 3 and Person 4 are dressed in cute reindeer costumes with antlers and shiny red noses, harnessed together with jingle bells, all grinning" }
+        { id: "q1", emoji: "😎", name: "Hero Swagger Gang", blurb: "Finger-guns, gift toss, hero cape & selfie", poseDesc: "four standing side by side in swagger: Person 1 doing double finger-guns, Person 2 tossing a wrapped gift box up in the air, Person 3 in a dramatic hero stance with a long red scarf flowing in the wind, Person 4 holding up a selfie stick capturing the whole gang" },
+        { id: "q2", emoji: "💡", name: "Tangled in Fairy Lights", blurb: "All four wrapped up in one glowing strand", poseDesc: "four standing close together, hilariously tangled and wrapped up in one long glowing strand of colourful Christmas fairy lights, laughing at the chaos while holding wrapped gifts and candy canes" }
       ]
+    };
+    // One-line funny descriptions for the 10 Solo models
+    const SOLO_BLURBS = {
+      1: "Airborne with pure Friday-evening joy", 2: "Cocoa break on top of the biggest gift",
+      3: "Last-minute gift delivery, scooter style", 4: "Surprise! Popping out of the gift box",
+      5: "Busting moves in tangled fairy lights", 6: "Riding a leaping reindeer, waving hello",
+      7: "Downhill sled surfing with the presents", 8: "Swinging off a giant candy cane",
+      9: "Party DJ Santa dropping the beat", 10: "Chilling on a sack of gifts, thumbs up"
     };
     const GROUP_LABELS = { 1: "Solo", 2: "Duo", 3: "Trio", 4: "Squad" };
     const DEPARTMENTS = ["Systems Engineering", "UMB Team", "Sydney Team"];
@@ -460,7 +464,7 @@
       brightness: 100,
       saturation: 112,
       groupSize: 1,
-      people: [0, 1, 2, 3].map(() => ({ photo: null, name: "" })),
+      people: [0, 1, 2, 3].map(() => ({ photo: null, name: "", outfit: "auto" })),
       activeSlot: 0,
       activeGroupPose: { 2: "d1", 3: "t1", 4: "q1" },
       department: "",
@@ -481,8 +485,7 @@
     const previewCanvas = document.getElementById("preview-canvas");
     const previewCtx = previewCanvas.getContext("2d");
     const stageWrapper = document.getElementById("stage-wrapper");
-    const modelsGrid = document.getElementById("models-grid");
-    const activeModelLabel = document.getElementById("active-model-label");
+        const activeModelLabel = document.getElementById("active-model-label");
     const emptyPhotoBadge = document.getElementById("empty-photo-badge");
     const toastEl = document.getElementById("toast");
     const toastMsg = document.getElementById("toast-msg");
@@ -824,48 +827,34 @@
       renderPreview();
     }
 
+    function poseList() {
+      return state.groupSize === 1 ? MODELS : GROUP_POSES[state.groupSize];
+    }
+
     function renderModelGrid() {
-      modelsGrid.innerHTML = "";
-      const title = document.getElementById("models-title");
-      const subtitle = document.getElementById("models-subtitle");
-      if (state.groupSize > 1) {
-        const poses = GROUP_POSES[state.groupSize];
-        modelsGrid.className = "grid grid-cols-2 gap-2";
-        title.textContent = `Choose ${GROUP_LABELS[state.groupSize]} Pose (${poses.length} Scenes)`;
-        subtitle.textContent = "Painted in full by AI";
-        poses.forEach(p => {
-          const active = p.id === state.activeGroupPose[state.groupSize];
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `model-card rounded-xl border-2 border-slate-200 p-2.5 bg-white hover:border-red-300 transition flex items-center gap-2.5 text-left ${active ? "active" : ""}`;
-          btn.title = p.name;
-          btn.innerHTML = `
-            <span class="text-3xl leading-none shrink-0">${p.emoji}</span>
-            <span class="min-w-0">
-              <span class="block text-xs font-bold text-slate-800 leading-tight">${escapeHtml(p.name)}</span>
-              <span class="block text-[10px] text-slate-500 leading-snug mt-0.5">${escapeHtml(p.blurb)}</span>
-            </span>`;
-          btn.addEventListener("click", () => selectPose(p.id));
-          modelsGrid.appendChild(btn);
-        });
-        return;
+      const list = poseList();
+      const pose = getActivePose();
+      const idx = list.findIndex(p => p.id === pose.id);
+      document.getElementById("pose-badge").textContent = `${GROUP_LABELS[state.groupSize]} · Pose ${idx + 1} of ${list.length}`;
+      document.getElementById("pose-name").textContent = pose.name;
+      document.getElementById("pose-blurb").textContent = state.groupSize === 1 ? (SOLO_BLURBS[pose.id] || "") : pose.blurb;
+      const thumb = document.getElementById("pose-thumb");
+      thumb.innerHTML = "";
+      if (state.groupSize === 1) {
+        const im = document.createElement("img");
+        im.src = pose.src;
+        im.alt = pose.name;
+        im.className = "w-full h-full object-contain pointer-events-none";
+        thumb.appendChild(im);
+      } else {
+        thumb.textContent = pose.emoji;
       }
-      modelsGrid.className = "grid grid-cols-5 gap-2";
-      title.textContent = "Choose Santa Model (10 Poses)";
-      subtitle.textContent = "Face stays 100% real";
-      MODELS.forEach(m => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `model-card group relative rounded-xl border-2 border-slate-200 p-1.5 bg-white hover:border-red-300 transition flex flex-col items-center gap-1 ${m.id === state.activeModelId ? "active" : ""}`;
-        btn.title = `${m.id}. ${m.name}`;
-        btn.innerHTML = `
-          <span class="absolute top-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md ${m.id === state.activeModelId ? "bg-red-600 text-white" : "bg-slate-100 text-slate-600"}">${m.id}</span>
-          <img src="${m.src}" alt="${m.name}" class="w-full h-16 object-contain pointer-events-none" />
-          <span class="text-[10px] font-semibold text-slate-700 leading-tight text-center line-clamp-1 w-full">${m.name}</span>
-        `;
-        btn.addEventListener("click", () => selectPose(m.id));
-        modelsGrid.appendChild(btn);
-      });
+    }
+
+    function stepPose(dir) {
+      const list = poseList();
+      const idx = list.findIndex(p => p.id === getActivePose().id);
+      selectPose(list[(idx + dir + list.length) % list.length].id);
     }
 
     // Edge-preserving Illustrated Caricature processor (preserves 100% exact real facial features)
@@ -1316,7 +1305,26 @@
         uploadBtn.innerHTML = `<i data-lucide="upload" class="w-4 h-4"></i><span>Upload Photo${label}</span>`;
         uploadBtn.addEventListener("click", (e) => { e.stopPropagation(); setActiveSlot(i); document.getElementById("file-upload").click(); });
         actions.append(takeBtn, uploadBtn);
-        card.append(row, actions);
+
+        const outfitRow = document.createElement("div");
+        outfitRow.className = "flex items-center gap-1.5";
+        outfitRow.innerHTML = `<span class="text-[11px] font-semibold text-slate-500 mr-0.5">Outfit</span>`;
+        [["auto", "Auto"], ["suit", "Suit"], ["dress", "Dress"]].forEach(([val, text]) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          const on = (person.outfit || "auto") === val;
+          pill.className = `outfit-pill px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition ${on ? "bg-red-600 border-red-600 text-white" : "bg-white border-slate-200 text-slate-600 hover:border-red-300"}`;
+          pill.textContent = text;
+          pill.setAttribute("aria-pressed", on ? "true" : "false");
+          pill.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.people[i].outfit = val;
+            state.activeSlot = i;
+            renderPeopleSlots();
+          });
+          outfitRow.appendChild(pill);
+        });
+        card.append(row, outfitRow, actions);
         wrap.appendChild(card);
       });
       highlightActiveSlot();
@@ -1343,6 +1351,10 @@
       document.getElementById("describe-label").textContent =
         { 1: "Describe the person", 2: "Describe the duo", 3: "Describe the trio", 4: "Describe the gang" }[n];
       document.getElementById("name-suggestions").innerHTML = "";
+      if (n > 1) {
+        const poses = GROUP_POSES[n];
+        state.activeGroupPose[n] = poses[Math.floor(Math.random() * poses.length)].id;
+      }
       renderPeopleSlots();
       renderModelGrid();
       updateActiveLabel();
@@ -1454,8 +1466,8 @@
           confetti({ particleCount: 45, spread: 60, origin: { y: 0.65 } });
         }
         const remaining = missingPhotoCount();
-        showToast(state.groupSize === 1 ? "Snapped! Pick any of the 10 Santa poses."
-          : remaining > 0 ? `Snapped Person ${slot + 1}! ${remaining} more to go.` : "Everyone's in! Pick a pose and generate.");
+        showToast(state.groupSize === 1 ? "Snapped! Tap 🎲 Try Another Pose to switch scenes."
+          : remaining > 0 ? `Snapped Person ${slot + 1}! ${remaining} more to go.` : "Everyone's in! Try another pose or generate.");
       };
       img.src = cap.toDataURL("image/png");
     }
@@ -1500,6 +1512,8 @@
       const pick = others[Math.floor(Math.random() * others.length)];
       selectPose(pick.id);
     });
+    document.getElementById("btn-pose-prev").addEventListener("click", () => stepPose(-1));
+    document.getElementById("btn-pose-next").addEventListener("click", () => stepPose(1));
 
     // Download Single High-Res PNG
     function exportFileName() {
@@ -1821,6 +1835,16 @@
 
     const IDENTITY_LOCK = "CRITICAL IDENTITY LOCK: Use each attached headshot strictly as the exact facial reference in left-to-right order (Image 1 = Person 1 on the far left, Image 2 = Person 2 next, etc.). Preserve 100% of every person's exact real facial features, eye shape, eyebrows, nose, mouth, smile, jawline, skin tone, glasses, hairstyle, and facial hair so colleagues immediately recognize them. Do NOT distort, exaggerate, or beautify facial features—apply only subtle warm hand-painted illustration shading to the face so it blends naturally with the cartoon Santa body. Put all caricature exaggeration into the oversized bobblehead proportion and small full-body standing Santa poses side-by-side on a pure solid white background.";
 
+    const NO_FAKE_BEARD = "STRICT NO-FAKE-BEARD RULE: NEVER add a fake white Santa beard, fake mustache, or any facial hair that is not in the headshot. Keep each person's exact real mouth, smile, and jawline fully visible, and show only their own real facial hair exactly as it appears in their headshot (if any).";
+
+    function outfitLine(person, i, n) {
+      const who = n === 1 ? "The person" : `Person ${i + 1}`;
+      const o = person.outfit || "auto";
+      if (o === "suit") return `${who} wears a classic red Santa suit with white fur trim, black belt, and boots.`;
+      if (o === "dress") return `${who} wears a festive red Mrs. Claus-style Santa dress with white fur trim and boots.`;
+      return `${who}'s Santa outfit (classic Santa suit or festive Santa dress) must naturally match the person in their headshot.`;
+    }
+
     function buildCaricaturePrompt() {
       const n = state.groupSize;
       const pose = getActivePose();
@@ -1835,8 +1859,10 @@
         return [
           "Create a high-resolution, vibrant hand-painted digital illustration Santa Claus caricature portrait for an office Christmas celebration.",
           IDENTITY_LOCK,
+          NO_FAKE_BEARD,
+          outfitLine(people[0], 0, 1),
           "Use classic fun bobblehead caricature proportions (oversized expressive head on a smaller cute illustrated cartoon Santa Claus body) with a bright red-and-white Santa hat sitting neatly on top of their real hair.",
-          `Draw the full Santa body in this exact pose: ${pose.poseDesc}.`,
+          `Draw the full Santa body in this exact pose (this scene overrides any default standing pose): ${pose.poseDesc.replace(/,?\s*wearing a bright red Santa suit.*$/i, "")}.`,
           personality,
           bgInstruction,
           "Clean composition, vibrant holiday colors, no extra text, no watermarks."
@@ -1848,9 +1874,12 @@
         `Create a high-resolution, vibrant hand-painted digital illustration group caricature of exactly ${n} colleagues for an office Christmas celebration.`,
         `You are given ${n} separate close-up headshot photographs, labelled Image 1 to Image ${n} in left-to-right order.`,
         IDENTITY_LOCK,
+        `Keep 100% of each person's exact real facial features in left-to-right order (Person 1 far left through Person ${n} far right) so colleagues immediately recognize them.`,
+        NO_FAKE_BEARD,
+        ...people.map((p, i) => outfitLine(p, i, n)),
         `Every person must be clearly distinct and instantly recognizable—never merge, swap, duplicate, or invent faces, and include exactly ${n} people.`,
-        "Render all of them in one cohesive, consistent hand-painted caricature style with crisp dark outlines, using fun bobblehead proportions (oversized heads on smaller cute cartoon bodies) and festive Santa outfits or hats.",
-        `Scene and pose: ${pose.poseDesc}.`,
+        "Render all of them in one cohesive, consistent hand-painted caricature style with crisp dark outlines, using fun bobblehead proportions (oversized heads on smaller cute cartoon bodies) and festive Santa outfits as described above.",
+        `Scene and pose (this scene overrides any default standing pose): ${pose.poseDesc}.`,
         names.length ? `For reference only (do not write names in the image): ${names.join("; ")}.` : "",
         personality,
         bgInstruction,
